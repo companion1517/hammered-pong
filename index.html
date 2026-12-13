@@ -46,7 +46,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;t
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #end>:last-child,#roast>:last-child{margin-bottom:auto}
 #roast{justify-content:center;align-items:center;text-align:center;background:rgba(16,8,5,.94)}
-#roast h2{font-size:clamp(48px,12vw,80px);color:var(--red)}
+#roast h2{font-size:clamp(34px,9vw,64px);color:var(--red);max-width:12ch}
 #roastP{font:400 clamp(20px,4.5vw,28px)/1.2 "Bowlby One",sans-serif;color:#fff;max-width:20ch;margin:0}
 #roast .btn{align-self:center}
 #end{align-items:center;text-align:center;background:rgba(16,8,5,.9)}
@@ -415,13 +415,22 @@ let BEST=0;try{BEST=+(localStorage.getItem('hp-best')||0)}catch(e){}
 function renderPatches(){$('pg').innerHTML=PATCHES.map(([id,n,ab,c])=>`<i class="${PAT.has(id)?'on':''}" style="--c:${c}" title="${n}" data-n="${n}">${PAT.has(id)?ab:'?'}</i>`).join('');$('pc').textContent=PAT.size+'/'+PATCHES.length}
 function unlock(id){if(PAT.has(id))return;PAT.add(id);try{localStorage.setItem('hp-patches',JSON.stringify([...PAT]))}catch(e){}const P_=PATCHES.find(x=>x[0]==id);S.newP.push(P_[1]);pop('PATCH UNLOCKED: '+P_[1].toUpperCase(),'#a6cc3c',.7);setTimeout(()=>snd('patch'),350);renderPatches()}
 function pop(text,c='#fff',size=1){if(S.ovl){S.later.push([text,c,size]);return}S.pops.push({text,c,size,t:-1})}
+const CULT={
+ t45:{t:'STUDENT NAVAL AVIATOR',i:['Kingsville or Meridian, you are still a student.','Not even winged yet. Drink like it.','Welcome to the pool. Hurry up and wait.'],h:['Your IP almost smiled.','Above average!','CQ complete. Barely.','Wings are in sight.'],m:['Pink sheet.','Your IP is writing.','Below average. Again.','Back to the pool.']},
+ av8:{h:['Ooh-rah.','Hovered right over it.','Leaked a little. Still counts.','Jump jet magic.'],m:['Eat a crayon.','The jet leaked on the ball.','Hover-taxied into the wall.','Semper Fi, Devil Dog.']},
+ f18:{t:'RHINO DRIVER',i:['Ego set to full afterburner.','You will mention it was a Super Hornet. Twice.','Patch wearer energy. Allegedly.'],h:['Patch wearer energy.','The Rhino does it again.','Fighter pilot. You will tell everyone.','Fight\'s on.'],m:['Blame the jet.','Not a patch wearer.','Bingo. Go home.','Knock it off.']},
+ e2:{t:'HUMMER CREW',i:['Four hours of orbits for this moment.','Five-person crew. One rotodome. Zero glory.','The fighters still think you are a tanker.'],h:['The NFOs will take credit.','Hummer magic.','Splash one.','Picture is clear.'],m:['Lost the picture.','Still orbiting.','Back to station.','Fighters laughing.']},
+ c2:{t:'COD DRIVER',i:['You fly the mail. Respect.','Enjoy it before the Osprey takes your job.','The ship\'s favorite bus driver.'],h:['Mail delivered.','The bus is on time.','Passengers clap.','Logistics win.'],m:['Mail lost at sea.','Replaced by an Osprey.','Return to sender.','Delayed. Again.']},
+ air:{t:'AIRLINE PILOT',i:['Seniority number: very large.','You have not hand flown since 2014.','Nice pilot bag.'],h:['Smooth. Nobody spilled.','The autopilot did that.','Captain upgrade in only 14 years.','Per diem well spent.'],m:['Go-around. Fuel report.','Junior manned.','Write it up in the logbook.','Hard landing report.']}};
+const MILEV=[{id:'rec',name:'YOU GOT AN AIRLINE REC',anyBonus:3},{id:'rec2',name:'YOU GOT AN AIRLINE REC',anyBonus:3}],AIREV=[{id:'res',name:'ON RESERVE',x2:1},{id:'ta',name:'CONTRACT RATIFIED',anyBonus:3},{id:'jm',name:'JUNIOR MANNED',missBonus:3}];
+const cult=k=>{const c=S.plat&&CULT[S.plat.id];return c&&c[k]?c[k][Math.floor(Math.random()*c[k].length)]:null};
 const HYPE=['Paddles is weeping.','Send it again.','Get this aviator a moose mug.','Trapped. Clean.','The ready room goes nuts.','Somebody film this.','Absolute ball.','That is a Bravo Zulu.'];
 const EVENTS=[
  {id:'night',name:'NIGHT TRAP',desc:'Lights out. Every drink counts double.',x2:1},
  {id:'burner',name:'AFTERBURNER',desc:'Steady hands. No wobble this pass.',steady:1},
  {id:'cag',name:'CAG IS WATCHING',desc:'Sink it: +3 drinks on top.',hitBonus:3},
  {id:'check',name:'CHECKRIDE',desc:'Miss it: pink sheet, +3 drinks.',missBonus:3}];
-function rollEvent(){S.ev=Math.random()<.32?EVENTS[Math.floor(Math.random()*EVENTS.length)]:null;if(S.ev){pop(S.ev.name,'#7fd3ff',1.25);snd('event')}}
+function rollEvent(){const pool=[...EVENTS,...(S.plat&&S.plat.id=='air'?AIREV:MILEV)];S.ev=Math.random()<.32?pool[Math.floor(Math.random()*pool.length)]:null;if(S.ev){pop(S.ev.name,'#7fd3ff',1.25);snd('event')}}
 /* throwing */
 function probe(x,z){
  let rim=null;for(const c of alive()){const d=Math.hypot(x-c.x,z-c.z);if(d<.2)return{k:'cup',c};if(d<.28&&!rim)rim=c}
@@ -495,11 +504,11 @@ function landed(){
   if(S.streak==2)pop('HEATING UP','#ffb52e',1.1);
   else if(S.streak==3){pop('ON FIRE x2','#ff5a1f',1.5);snd('fire');unlock('fire')}
   else if(S.streak>3)pop(S.streak+' IN A ROW','#ff5a1f',1.4);
-  else pop(HYPE[Math.floor(Math.random()*HYPE.length)],'#fff',.75);
+  else pop(Math.random()<.65&&cult('h')||HYPE[Math.floor(Math.random()*HYPE.length)],'#fff',.75);
   unlock('first');if(f.hit&&f.row==3&&!f.rimmed&&!f.bounced)unlock('three');if(f.hit&&f.bounced){unlock('bounce');S.C.bounceIn=1}
   if(!alive().length){pop('DECK SWEPT','#3fb950',1.3);unlock('rerack')}}
  else{if(S.streak>=3)pop("FIRE'S OUT",'#9aa4ad',1.1);S.streak=0;
-  if(f.rimmed){pop('SO CLOSE','#ffd24d',1.3);snd('ooh');buzz(80)}else if(f.obj=='floor'){snd('boo')}else snd('ooh');
+  if(f.rimmed){pop('SO CLOSE','#ffd24d',1.3);snd('ooh');buzz(80)}else if(f.obj=='floor'){snd('boo')}else snd('ooh');if(Math.random()<.6&&cult('m'))pop(cult('m'),'#fff',.7);
   }
  ({moose:'bird',plate:'mail',floor:'ramp',can:'fod',bottle:'fuel',gold:'island'})[f.obj]&&unlock(({moose:'bird',plate:'mail',floor:'ramp',can:'fod',bottle:'fuel',gold:'island'})[f.obj]);
  if((S.C.bolter||0)>=3)unlock('bolter');
@@ -523,7 +532,7 @@ function showStart(){S.phase='start';$('hint').hidden=true;$('end').hidden=true;
 const ROAST=['The jet that leaks more than you will tonight.','Couldn\'t commit to forward flight. Can\'t commit to anything.','Hovering is just indecision with a fuel bill.','The only jet that needs a nap after takeoff.','Bold pick for someone who lands like a helicopter.'];
 function pickPlat(id){
  if(id=='bus'){$('start').hidden=true;S.phase='roast';S.bus=1;$('roastH').textContent='NOT A REAL PLANE.';$('roastP').textContent='Try again.';$('roastOk').textContent='Fine';$('roast').hidden=false;snd('boo');$('roastOk').focus({preventScroll:true});return}
- S.bus=0;$('roastH').textContent='HARRIER?!';$('roastOk').textContent='Yeah, whatever';S.plat=PLATS.find(x=>x.id==id);try{localStorage.setItem('hp-plat',id)}catch(e){}$('start').hidden=true;reset();ac();if(id=='av8'){S.phase='roast';$('roastP').textContent=ROAST[Math.floor(Math.random()*ROAST.length)];$('roast').hidden=false;$('hint').hidden=true;snd('boo');$('roastOk').focus({preventScroll:true})}pop(S.plat.name.toUpperCase(),'#7fd3ff',1)}
+ S.bus=0;$('roastH').textContent='HARRIER?!';$('roastOk').textContent='Yeah, whatever';S.plat=PLATS.find(x=>x.id==id);try{localStorage.setItem('hp-plat',id)}catch(e){}$('start').hidden=true;reset();ac();const cu=CULT[id];$('roastH').style.color='';if(id=='av8'||(cu&&cu.t)){S.phase='roast';if(id=='av8'){$('roastP').textContent=ROAST[Math.floor(Math.random()*ROAST.length)];snd('boo')}else{$('roastH').textContent=cu.t;$('roastH').style.color='var(--gold)';$('roastP').textContent=cult('i');$('roastOk').textContent="Let's go";snd('event')}$('roast').hidden=false;$('hint').hidden=true;$('roastOk').focus({preventScroll:true})}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function slur(s){const d=S.drunk/100;if(d<.3)return s;return s.split('').map(c=>/s/i.test(c)&&Math.random()<d?c+'h':/[a-z]/i.test(c)&&Math.random()<(d-.45)*.12?c+c:c).join('')}
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -533,7 +542,7 @@ function openRules(){
  const r=app[0]||{w:pl.who,t:'Nobody had a rule for that. I do: drink anyway.',d:'2 sips',u:()=>2};
  const base=v(r),withPerk=pl.mod?pl.mod(f,base):base,perk=withPerk-base;
  const why=[];S.mult=1;if(S.streak>=3){S.mult*=2;why.push('ON FIRE')}if(S.ev&&S.ev.x2){S.mult*=2;why.push('NIGHT TRAP')}
- const ex=S.ev&&(f.sank?S.ev.hitBonus:S.ev.missBonus)||0,total=withPerk*S.mult+ex;
+ const ex=S.ev&&(S.ev.anyBonus||(f.sank?S.ev.hitBonus:S.ev.missBonus))||0,total=withPerk*S.mult+ex;
  const before=rank(Math.round(S.drunk));
  S.drunk=Math.min(100,S.drunk+total*4.5);S.units+=total;S.drank.push(r.d);
  if(S.units>=40)unlock('pet');
@@ -542,7 +551,7 @@ function openRules(){
  $('dBig').textContent='+'+total;$('dName').textContent='Drink '+r.d+'.';
  $('dWho').textContent=r.w+' rules.';
  const lines=[];if(perk)lines.push(`${pl.name}: +${perk}`);if(S.mult>1)lines.push(`x${S.mult}: ${why.join(' + ')}`);if(ex)lines.push(`${S.ev.name}: +${ex}`);
- $('mult').textContent=lines.join('   ');
+ $('mult').textContent=lines.join(' · ');
  $('next').textContent=S.drunk>=100||S.left<=0?'See how it ended':'Next';
  $('ups').textContent=S.later.map(x=>x[0]).join('  ·  ');$('rules').hidden=false;$('next').focus({preventScroll:true});ui();
 }
