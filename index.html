@@ -379,9 +379,11 @@ function tone(f,d,type='sine',v=.2,f2){const a=ac();if(!a||muted)return;const o=
 function noise(d,v,type,freq,q=1,att=.01){const a=ac();if(!a||muted)return;const n=a.createBufferSource(),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;n.buffer=b;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=freq;fl.Q.value=q;const g=a.createGain(),t0=a.currentTime;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+att);g.gain.exponentialRampToValueAtTime(.001,t0+d);n.connect(fl).connect(g).connect(a.destination);n.start()}
 const SND={
  throw:()=>noise(.35,.22,'bandpass',900,.8,.12),
- tick:()=>tone(1150,.07,'sine',.22,750),
- rim:()=>{tone(1900,.3,'triangle',.16);tone(2650,.22,'sine',.08)},
- sink:()=>{noise(.45,.5,'lowpass',650,1,.005);tone(190,.3,'sine',.35,70)},
+ tick:()=>{noise(.022,.4,'bandpass',2700,3,.001);tone(1500,.035,'sine',.14,950)},
+ rim:()=>{noise(.018,.35,'bandpass',4300,4,.001);tone(2150,.14,'triangle',.13,1950);tone(3050,.08,'sine',.06)},
+ sink:()=>{noise(.015,.3,'bandpass',3600,3,.001);tone(330,.14,'sine',.32,170);tone(660,.06,'triangle',.08,400);
+  setTimeout(()=>{tone(480,.055,'sine',.26,1500);noise(.16,.18,'highpass',2600,.7,.004);noise(.25,.12,'bandpass',900,1.2,.01)},28);
+  setTimeout(()=>tone(780,.035,'sine',.11,1900),120);setTimeout(()=>tone(620,.03,'sine',.08,1600),205);setTimeout(()=>tone(900,.025,'sine',.05,2100),290)},
  cheer:()=>{noise(1.8,.3,'bandpass',1300,.5,.3);noise(1.4,.18,'bandpass',2400,.7,.2)},
  ooh:()=>{tone(300,.9,'triangle',.18,210);tone(304,.9,'triangle',.12,214)},
  boo:()=>{tone(150,1,'sawtooth',.06,105);tone(155,1,'sawtooth',.05,100)},
