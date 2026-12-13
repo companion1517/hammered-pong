@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hammered Pong</title>
-<meta name="claude:search" content="A silly holiday beer pong drinking-game simulator with naval aviation jokes, on a wooden kitchen table with red cups, a gold cup, cans, a blue bottle, a moose mug and a carrier landing lens. Toss a ping pong ball at the cups, an LSO grades each throw like a carrier pass onto a greenie board, then the table enforces whichever drinking rule hurts most. Pick your platform first: T-45, Harrier, Hornet, Hawkeye, Greyhound or airline. Hot streaks set the ball on fire, random events like night traps double the drinks, and you collect squadron patches and earn a callsign. Your aim wobbles and the screen blurs the more hammered you get. Party game, arcade toss game.">
+<meta name="claude:search" content="A silly holiday beer pong drinking-game simulator with naval aviation jokes, on a wooden kitchen table with red cups, a gold cup, cans, a moose mug and a carrier landing lens. Toss a ping pong ball at the cups, an LSO grades each throw like a carrier pass onto a greenie board, then the table enforces whichever drinking rule hurts most. Pick your platform first: T-45, Harrier, Hornet, Hawkeye, Greyhound or airline. Hot streaks set the ball on fire, random events like night traps double the drinks, and you collect squadron patches and earn a callsign. Your aim wobbles and the screen blurs the more hammered you get. Party game, arcade toss game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Caveat:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -181,11 +181,11 @@ const RACK=[[0,5.2,1],[-.21,5.56,2],[.21,5.56,2],[-.42,5.92,3],[0,5.92,3],[.42,5
 const OBJ=[
  {n:'gold',x:-1.32,z:4.11,h:.55,r:.22},
  {n:'can',x:-1.36,z:3.67,h:.5,r:.15},{n:'can',x:-1.16,z:3.07,h:.5,r:.15},
- {n:'bottle',x:-1.45,z:4.97,h:.6,r:.15},
+ {n:'bottle',x:-1.1,z:4.85,h:.55,r:.42},
  {n:'moose',x:1.47,z:4.61,h:.4,r:.24},
  {n:'plate',x:1.46,z:4.21,h:.02,r:.42},
  {n:'lone',x:1.62,z:5.58,h:.45,r:.2}];
-const NAMES={gold:'Off the gold cup.',can:'Smacked a can.',bottle:'Clipped the blue bottle.',moose:'Off the moose mug.',plate:'Landed on the score plate.',lone:'Sank the lonely cup by the gingerbread.'};
+const NAMES={gold:'Off the gold cup.',can:'Smacked a can.',bottle:'Hit the lens.',moose:'Off the moose mug.',plate:'Landed on the score plate.',lone:'Sank the lonely cup by the gingerbread.'};
 
 const RULES=[
  {w:'Paddles',t:'Bolter, bolter, bolter. Any miss, you go around and drink.',d:'2 sips',u:f=>!f.hit?2:0},
@@ -195,7 +195,7 @@ const RULES=[
  {w:'Paddles',t:'Went between the cups? You took the barricade. Gold cup.',d:'the gold cup',u:f=>f.side=='between'?3:0},
  {w:'Air Boss',t:'Ball on the floor is a ramp strike. Mishap board says finish a can.',d:'a whole can',u:f=>f.obj=='floor'?3:0},
  {w:'Air Boss',t:'Hit a can? That is FOD on my flight deck. FOD walk: drink it.',d:'a whole can',u:f=>f.obj=='can'?3:0},
- {w:'Air Boss',t:'You touched the blue bottle. That is my JP-5. Two shots.',d:'two blue shots',u:f=>f.obj=='bottle'?8:0},
+ {w:'Air Boss',t:'You hit the lens. Paddles has to recalibrate. Two shots.',d:'two shots',u:f=>f.obj=='bottle'?8:0},
  {w:'Air Boss',t:'Odd-numbered pass. Odd passes drink. My deck, my rules.',d:'2 sips',u:(f,s)=>s.n%2?2:0},
  {w:'Harrier guy',t:'Ball bounced first? That is a vertical landing. Harrier rules: moose mug.',d:'the moose mug',u:f=>f.bounced?6:0},
  {w:'Harrier guy',t:'Bounced it in? Rolling vertical landing. Moose mug AND a shot.',d:'moose mug + a shot',u:f=>f.hit&&f.bounced?10:0},
@@ -224,7 +224,7 @@ function grade(f){
  if(f.side=='long')return['BOLTER','bolter'];
  if(f.obj=='floor')return['RAMP STRIKE','cut'];
  if(f.rimmed)return['HOOK SKIP','bolter'];
- const o={can:'FOD',bottle:'HIT THE FUEL',moose:'BIRD STRIKE',plate:'MAIL CALL',gold:'HIT THE ISLAND'}[f.obj];
+ const o={can:'FOD',bottle:'HIT THE LENS',moose:'BIRD STRIKE',plate:'MAIL CALL',gold:'HIT THE ISLAND'}[f.obj];
  if(o)return[o,'ng'];
  return{short:['CUT. LOW IN CLOSE','cut'],left:['WAVE-OFF. LEFT','wo'],right:['WAVE-OFF. RIGHT','wo'],between:['BARRICADE','ng']}[f.side]||['NO GRADE','ng'];
 }
@@ -365,7 +365,8 @@ function reticle(t){const fz=S.phase!='aim'&&S.frz,w=fz?{x:0,z:0}:sway(t),x=fz?S
 function lens(t){
  if(!LENS.complete||!LENS.naturalWidth)return;
  const LZ=4.85,WL=1.05,[bx,by]=P(-1.1,0,LZ),w=WL*F/LZ,h=w*LENS.naturalHeight/LENS.naturalWidth,x=bx-w/2,y=by-h,pt=(fx,fy)=>[x+fx*w,y+fy*h];
- const sh=ctx.createRadialGradient(bx,by,0,bx,by,w*.55);sh.addColorStop(0,'rgba(0,0,0,.4)');sh.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(bx,by,w*.55,w*.06,0,0,7);ctx.fill();
+ ctx.save();ctx.globalAlpha=.16;ctx.translate(0,by*2-h*.035);ctx.scale(1,-1);ctx.drawImage(LENS,x,y+h*.035,w,h);ctx.restore();
+ ctx.save();const sh=ctx.createRadialGradient(bx,by-h*.01,0,bx,by-h*.01,w*.52);sh.addColorStop(0,'rgba(10,4,0,.55)');sh.addColorStop(.7,'rgba(10,4,0,.25)');sh.addColorStop(1,'rgba(10,4,0,0)');ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(bx,by-h*.01,w*.52,Math.max(3,h*.07),0,0,7);ctx.fill();ctx.restore();
  ctx.drawImage(LENS,x,y,w,h);
  const dr=S.drunk/100,sw=sway(t),wob=RM?0:dr*.22*Math.sin(t*2.3)+dr*.1*Math.sin(t*5.1+1);let off=S.frz&&S.phase=='flight'?(S.frz.z-5.56)*.35:S.phase=='aim'?(S.aim.z+sw.z-5.56)*.35+wob:wob*.5;off=Math.max(-.33,Math.min(.33,off));
  const low=off<-.18,vlow=off<-.27,fy=.4168-off/.33*.3,[mx,my]=pt(.5,fy),cw=.05*w,chh=.03*h,lr=.0203*w,T=performance.now()/1000,flash=RM||Math.sin(T*14)>0;
@@ -411,7 +412,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const PATCHES=[
  ['first','First trap','1st','#3fb950'],['three','OK 3-wire','3W','#2f9e44'],['fire','On fire','HOT','#ff5a1f'],['bounce','Harrier hover','AV8','#6b8e23'],
  ['mail','Mail call','COD','#4a6fa5'],['bird','Bird strike','BRD','#8b6b4a'],['ramp','Ramp strike','RMP','#e5484d'],['fod','FOD walker','FOD','#9a6b3f'],
- ['fuel','Fuel thief','JP5','#1c7fd6'],['island','Island hopper','ISL','#b98a2c'],['bolter','Bolter king','BLT','#3b82f6'],['rerack','Swept the deck','6/6','#d8232f'],
+ ['fuel','Lens breaker','LSO','#1c7fd6'],['island','Island hopper','ISL','#b98a2c'],['bolter','Bolter king','BLT','#3b82f6'],['rerack','Swept the deck','6/6','#d8232f'],
  ['pet','Iron liver','LVR','#e8c53a'],['centurion','Fleet qualified','FQ','#7a3fb9'],['ace','Ace','ACE','#111'],['sober','Sterile cockpit','H2O','#5aa9b5']];
 let PAT=new Set();try{PAT=new Set(JSON.parse(localStorage.getItem('hp-patches')||'[]'))}catch(e){}
 let BEST=0;try{BEST=+(localStorage.getItem('hp-best')||0)}catch(e){}
@@ -568,7 +569,7 @@ const EMO={ok:'🟩',fair:'🟨',ng:'🟫',bolter:'🟦',cut:'🟥',wo:'⬜'};
 function callsign(){const C=S.C,o=[];
  if(C.moose)o.push(['MOOSE','Hit the moose mug. Nobody will forget.']);if(C.plate)o.push(['MAILMAN','Landed one on the mail.']);if(C.bounceIn)o.push(['HOVER','Bounced one in like a Harrier.']);
  if(S.bestStreak>=3)o.push(['TORCH','Caught fire and kept drinking.']);if((C.bolter||0)>=3)o.push(['BOLTER',`Boltered ${C.bolter} times. Go around, go around.`]);if((C.floor||0)>=2)o.push(['RAMP','Found the floor twice.']);
- if(C.bottle)o.push(['JP','Went straight for the fuel.']);if(C.can)o.push(['FOD','Took out a can.']);if(S.units>=45)o.push(['LIVER','Drank like a whole squadron.']);if(!S.sunk)o.push(['DEADHEAD','Never trapped once. Passenger.']);
+ if(C.bottle)o.push(['LENS','Took out the lens.']);if(C.can)o.push(['FOD','Took out a can.']);if(S.units>=45)o.push(['LIVER','Drank like a whole squadron.']);if(!S.sunk)o.push(['DEADHEAD','Never trapped once. Passenger.']);
  if(!o.length)o.push([['SPLASH','WIRE','HOOK','BINGO','TRAP'][S.n%5],'Flew a forgettable but honest night.']);return o[Math.floor(Math.random()*o.length)]}
 let shareText='';
 function finish(){
