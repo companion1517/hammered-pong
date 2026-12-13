@@ -368,10 +368,10 @@ function lens(t){
  const sh=ctx.createRadialGradient(bx,by,0,bx,by,w*.55);sh.addColorStop(0,'rgba(0,0,0,.4)');sh.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(bx,by,w*.55,w*.06,0,0,7);ctx.fill();
  ctx.drawImage(LENS,x,y,w,h);
  const dr=S.drunk/100,sw=sway(t),wob=RM?0:dr*.22*Math.sin(t*2.3)+dr*.1*Math.sin(t*5.1+1);let off=S.frz&&S.phase=='flight'?(S.frz.z-5.56)*.35:S.phase=='aim'?(S.aim.z+sw.z-5.56)*.35+wob:wob*.5;off=Math.max(-.33,Math.min(.33,off));
- const low=off<-.18,vlow=off<-.27,fy=.4168-off/.33*.3,[mx,my]=pt(.5,fy),cw=.05*w,chh=.03*h,lr=.0203*w,T=performance.now()/1000,flash=RM||Math.sin(T*14)>0,jx=RM?0:dr*dr*cw*.6*Math.sin(t*3.7);
+ const low=off<-.18,vlow=off<-.27,fy=.4168-off/.33*.3,[mx,my]=pt(.5,fy),cw=.05*w,chh=.03*h,lr=.0203*w,T=performance.now()/1000,flash=RM||Math.sin(T*14)>0;
  const glow=(gx,gy,rx,ry,c,bl)=>{ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowColor=c;ctx.shadowBlur=bl;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(gx,gy,rx,ry,0,0,7);ctx.fill();ctx.restore()};
- const mc=low?'#ff2a1a':'#ffb21e';glow(mx+jx,my,cw*.72,chh*.8,mc,Math.max(10,w*.07));glow(mx+jx,my,cw*.4,chh*.45,low?'#ffb0a0':'#fff2c0',4);
- if(dr>.5){ctx.globalAlpha=(dr-.5)*1.2;glow(mx-jx*1.6,my+chh*1.2,cw*.5,chh*.55,mc,8);ctx.globalAlpha=1}
+ const mc=low?'#ff2a1a':'#ffb21e';glow(mx,my,cw*.72,chh*.8,mc,Math.max(10,w*.07));glow(mx,my,cw*.4,chh*.45,low?'#ffb0a0':'#fff2c0',4);
+ if(dr>.5){ctx.globalAlpha=(dr-.5)*1.2;glow(mx,my+chh*1.4,cw*.5,chh*.55,mc,8);ctx.globalAlpha=1}
  if(vlow&&flash)for(const fx of[.359,.4057,.5984,.645])for(const fy2 of[.3229,.4423,.5616]){const[gx,gy]=pt(fx,fy2);glow(gx,gy,lr,lr,'#ff2a1a',Math.max(6,w*.03))}
  if(S.cutAt&&T-S.cutAt<1.1&&flash)for(const fx of[.356,.4087,.5933,.646]){const[gx,gy]=pt(fx,.1918);glow(gx,gy,lr,lr,'#2dffb0',Math.max(6,w*.03))}
 }
