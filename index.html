@@ -218,7 +218,10 @@ const RULES=[
  {w:'Airline captain',t:'Ball bounced? That is a hard landing report. Gold cup.',d:'the gold cup',u:f=>f.bounced?3:0}];
 const RANKS=[[0,'Duty officer'],[15,'Student naval aviator'],[30,'Winged and loud'],[45,'Nugget on cruise'],[60,'Centurion'],[75,'Ready room legend'],[90,'Seeing two meatballs'],[100,'Hammered']];
 const GC={ok:'#3fb950',fair:'#e8c53a',ng:'#9a6b3f',bolter:'#3b82f6',cut:'#e5484d',wo:'#f2f2f2'};
-function grade(f){
+const AIRG={'BOLTER':'GO-AROUND','HOOK SKIP':'GO-AROUND','WAVE-OFF. LEFT':'GO-AROUND. LEFT','WAVE-OFF. RIGHT':'GO-AROUND. RIGHT','OK 3-WIRE':'GREASED IT','OK 2-WIRE':'SMOOTH','(OK) 1-WIRE':'FIRM','(OK) 4-WIRE':'LANDED LONG','RAMP STRIKE':'UNDERSHOT THE RUNWAY','CUT. LOW IN CLOSE':'HARD LANDING REPORT','BARRICADE':'RUNWAY EXCURSION','HIT THE ISLAND':'HIT THE TERMINAL','(OK) BOUNCED IN':'BOUNCED IT','(OK) RIM-IN':'SQUEAKED IT'};
+const isAir=()=>S.plat&&S.plat.id=='air',airTxt=x=>isAir()?x.replace(/BOLTER/g,'GO-AROUND').replace(/Bolter/g,'Go-around').replace(/Boltered/g,'Went around').replace(/Wave off/g,'Go around'):x;
+function grade(f){const g=gradeN(f);return isAir()&&AIRG[g[0]]?[AIRG[g[0]],g[1]]:g}
+function gradeN(f){
  if(f.hit){if(f.bounced)return['(OK) BOUNCED IN','fair'];if(f.rimmed)return['(OK) RIM-IN','fair'];return[['','(OK) 1-WIRE','OK 2-WIRE','OK 3-WIRE'][f.row],f.row==1?'fair':'ok']}
  if(f.obj=='lone')return['(OK) 4-WIRE','fair'];
  if(f.side=='long')return['BOLTER','bolter'];
@@ -368,7 +371,7 @@ const HFR=[[],[-1,0],[0,1],[1,2,3]],HLINES=[[],["Miss!","Wave off!","Bolter!","Y
 function heckleBG(t){const l=heat();if(l>(S.hl||0)){S.hl=l;pop(HANG[l],'#ff6a3d',1.1);snd('boo')}else if(l<(S.hl||0))S.hl=l;
  if(!l||!bgOK)return;const fr=HFR[l],sp=l==3?.38:l==2?.5:.7,i=S.phase=='aim'?fr[Math.floor(t/sp)%fr.length]:fr[fr.length-1];if(i<0)return;const im=HK[i];if(!im.complete||!im.naturalWidth)return;ctx.drawImage(im,OX,OY,IW*K,im.naturalHeight*K)}
 function heckleTalk(t,dt){const l=heat();S.hb=(S.hb||[]).filter(b=>(b.t+=dt)<1.7);
- if(l&&S.phase=='aim'&&(S.hn=(S.hn||0)-dt)<=0){S.hn=(l==3?1.1:l==2?1.8:2.8)+Math.random();const jam=S.plat&&S.plat.jam&&Math.random()<.5,L=HLINES[l];S.hb.push({t:0,txt:jam?'▓▒░ JAMMED ░▒▓':L[Math.floor(Math.random()*L.length)],side:S.hside=S.hside?0:1});if(!jam)snd('ooh')}
+ if(l&&S.phase=='aim'&&(S.hn=(S.hn||0)-dt)<=0){S.hn=(l==3?1.1:l==2?1.8:2.8)+Math.random();const jam=S.plat&&S.plat.jam&&Math.random()<.5,L=HLINES[l];S.hb.push({t:0,txt:jam?'▓▒░ JAMMED ░▒▓':airTxt(L[Math.floor(Math.random()*L.length)]),side:S.hside=S.hside?0:1});if(!jam)snd('ooh')}
  for(const b of S.hb){const[px,py]=[OX+K*(b.side?790:320),OY+K*(b.side?200:310)],fs=Math.max(13,Math.min(22,W*.04)),al=Math.min(1,b.t*8,(1.7-b.t)*4),sc=RM?1:Math.min(1,.6+b.t*6);
   ctx.save();ctx.globalAlpha=al;ctx.font=`400 ${fs}px "Bowlby One",Impact,sans-serif`;const w=ctx.measureText(b.txt).width+20,h=fs+14;ctx.translate(Math.max(w/2+8,Math.min(W-w/2-8,px)),Math.max(64,py));ctx.scale(sc,sc);ctx.rotate(b.side?.05:-.05);
   ctx.fillStyle='#fff';ctx.strokeStyle='#140a05';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(-w/2,-h/2,w,h,h/2):ctx.rect(-w/2,-h/2,w,h);ctx.fill();ctx.stroke();
@@ -582,7 +585,7 @@ function next(){
 const EMO={ok:'🟩',fair:'🟨',ng:'🟫',bolter:'🟦',cut:'🟥',wo:'⬜'};
 function callsign(){const C=S.C,o=[];
  if(C.moose)o.push(['MOOSE','Hit the moose mug. Nobody will forget.']);if(C.plate)o.push(['MAILMAN','Landed one on the mail.']);if(C.bounceIn)o.push(['HOVER','Bounced one in like a Harrier.']);
- if(S.bestStreak>=3)o.push(['TORCH','Caught fire and kept drinking.']);if((C.bolter||0)>=3)o.push(['BOLTER',`Boltered ${C.bolter} times. Go around, go around.`]);if((C.floor||0)>=2)o.push(['RAMP','Found the floor twice.']);
+ if(S.bestStreak>=3)o.push(['TORCH','Caught fire and kept drinking.']);if((C.bolter||0)>=3)o.push(isAir()?['GO-AROUND',`Went around ${C.bolter} times. Fuel report.`]:['BOLTER',`Boltered ${C.bolter} times. Go around, go around.`]);if((C.floor||0)>=2)o.push(['RAMP','Found the floor twice.']);
  if(C.bottle)o.push(['LENS','Took out the lens.']);if(C.can)o.push(['FOD','Took out a can.']);if(S.units>=45)o.push(['LIVER','Drank like a whole squadron.']);if(!S.sunk)o.push(['DEADHEAD','Never trapped once. Passenger.']);
  if(!o.length)o.push([['SPLASH','WIRE','HOOK','BINGO','TRAP'][S.n%5],'Flew a forgettable but honest night.']);return o[Math.floor(Math.random()*o.length)]}
 let shareText='';
