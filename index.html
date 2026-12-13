@@ -358,8 +358,9 @@ function cupSprite(x,z,alpha){
  ctx.save();ctx.globalAlpha=alpha*.2;ctx.translate(bx,by+w*.04);ctx.scale(1,-.55);ctx.drawImage(CUP,-w/2,-h,w,h);ctx.restore();
  ctx.globalAlpha=alpha;ctx.drawImage(CUP,bx-w/2,by-h+w*.06,w,h);ctx.globalAlpha=1;
 }
-function sway(t){const d=S.drunk/100,A=(RM?.015+d*.22:.025+d*.34)*((S.plat&&S.plat.sway)||1),q=1+d*1.1,tw=RM?0:d*d*.09;return{x:A*(Math.sin(t*1.7*q)+.6*Math.sin(t*3.3*q+1))+tw*Math.sin(t*9.7)*Math.sin(t*.9),z:A*1.4*(Math.sin(t*1.25*q+2)+.5*Math.sin(t*2.9*q))+tw*1.4*Math.sin(t*8.3+2)*Math.sin(t*.7+1)}}
-function reticle(t){const fz=S.phase!='aim'&&S.frz,w=fz?{x:0,z:0}:sway(t),x=fz?S.frz.x:S.aim.x+w.x,z=fz?S.frz.z:S.aim.z+w.z;const[a,b]=P(x,0,z),r=.13*F/z;ctx.strokeStyle='#f0bf52';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,b,r,r*SQ(z),0,0,7);ctx.stroke();ctx.fillStyle='#f0bf52';ctx.beginPath();ctx.arc(a,b,2.5,0,7);ctx.fill();const[ux,uy]=P(x,.9,z);ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(ux,uy);ctx.stroke();ctx.setLineDash([])}
+function sway(t){const d=S.drunk/100,A=(RM?.015+d*.22:.025+d*.34)*((S.plat&&S.plat.sway)||1)*(ccip()?.75:1),q=1+d*1.1,tw=RM?0:d*d*.09;return{x:A*(Math.sin(t*1.7*q)+.6*Math.sin(t*3.3*q+1))+tw*Math.sin(t*9.7)*Math.sin(t*.9),z:A*1.4*(Math.sin(t*1.25*q+2)+.5*Math.sin(t*2.9*q))+tw*1.4*Math.sin(t*8.3+2)*Math.sin(t*.7+1)}}
+const ccip=()=>S.plat&&S.plat.id=='f18'&&S.sunk>=3;
+function reticle(t){const fz=S.phase!='aim'&&S.frz,w=fz?{x:0,z:0}:sway(t),x=fz?S.frz.x:S.aim.x+w.x,z=fz?S.frz.z:S.aim.z+w.z;if(ccip()){const[a,b]=P(x,0,z),[ta,tb]=P(x*.25,1.25,2.2),r=Math.max(14,.16*F/z),G_='#5dff8a';ctx.save();ctx.strokeStyle=G_;ctx.fillStyle=G_;ctx.shadowColor=G_;ctx.shadowBlur=8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ta,tb);ctx.lineTo(a,b-r);ctx.stroke();ctx.beginPath();ctx.arc(ta,tb,6,0,7);ctx.moveTo(ta-14,tb);ctx.lineTo(ta-6,tb);ctx.moveTo(ta+6,tb);ctx.lineTo(ta+14,tb);ctx.moveTo(ta,tb-6);ctx.lineTo(ta,tb-11);ctx.stroke();ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.stroke();for(let i=0;i<12;i++){const an=i/12*Math.PI*2;ctx.beginPath();ctx.moveTo(a+Math.cos(an)*r,b+Math.sin(an)*r);ctx.lineTo(a+Math.cos(an)*(r+4),b+Math.sin(an)*(r+4));ctx.stroke()}ctx.beginPath();ctx.arc(a,b,2.5,0,7);ctx.fill();ctx.font='400 12px "Bowlby One",sans-serif';ctx.textAlign='left';ctx.shadowBlur=4;ctx.fillText(fz?'PICKLE':'CCIP',a+r+8,b+4);ctx.restore();return}const[a,b]=P(x,0,z),r=.13*F/z;ctx.strokeStyle='#f0bf52';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,b,r,r*SQ(z),0,0,7);ctx.stroke();ctx.fillStyle='#f0bf52';ctx.beginPath();ctx.arc(a,b,2.5,0,7);ctx.fill();const[ux,uy]=P(x,.9,z);ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(ux,uy);ctx.stroke();ctx.setLineDash([])}
 
 function lens(t){
  const fly=false,LZ=4.85,[bx,by]=P(-1.0,0,LZ),u=F/LZ*.0062*(fly?1.35:1),w=30*u,h=104*u,leg=h*.18,x=bx-w/2,y=by-leg-h,cx=bx,dy=y+h/2,r=4.5*u;
@@ -493,7 +494,7 @@ function finishFlight(F_){const f=F_.f,fp=F_.first||{x:F_.tx,z:F_.tz};if(!f.sank
 function simulate(tx,tz,ctl={x:0,z:0}){const F_=makeFlight(tx,tz);while(!F_.done)stepFlight(F_,ctl);finishFlight(F_);return{f:F_.f}}
 function tagFor(f){return grade(f)[0]}
 function landed(){
- const f=S.f;if(f.cup){f.cup.die=.001;S.sunk++;splash(f.cup.x,f.cup.z)}
+ const f=S.f;if(f.cup){f.cup.die=.001;S.sunk++;splash(f.cup.x,f.cup.z);if(S.sunk==3&&S.plat&&S.plat.id=='f18'){pop('CCIP ONLINE','#5dff8a',1.35);snd('event');buzz([40,40,80])}}
  if(f.obj=='lone')splash(1.0,5.3);
  {const g=grade(f);pop(g[0],GC[g[1]],1.15);S.gr.push(GC[g[1]]);S.gk.push(g[1]);if(g[1]=='bolter')S.C.bolter=(S.C.bolter||0)+1}
  S.ball=f.hit||f.obj=='lone'?null:S.ball;S.phase='wait';
