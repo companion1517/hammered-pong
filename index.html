@@ -98,6 +98,21 @@ aside{display:grid;gap:16px}
 #end #rec{color:var(--lime)}#end #np{color:#ffb52e}
 #rec:empty,#np:empty{display:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lbRow{display:flex;gap:8px;width:100%;max-width:360px;align-self:center}
+#lbName{flex:1;min-width:0;font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid #f0bf52;background:#1b110c;color:#fff}
+#lbName::placeholder{color:#a48c74}
+.lbList{list-style:none;margin:0 auto;padding:0;width:100%;max-width:360px;display:grid;gap:4px;counter-reset:r}
+.lbList li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);color:#fbeee0;font:700 15px Nunito,sans-serif;counter-increment:r}
+.lbList li::before{content:counter(r);color:#f0bf52;font-family:"Bowlby One",sans-serif}
+.lbList li.me{background:rgba(240,191,82,.25);outline:2px solid #f0bf52}
+.lbList small{color:#a48c74;font-weight:600}
+.lbList b{font-family:"Bowlby One",sans-serif;font-weight:400;color:#f0bf52}
+#lbMsg{text-align:center;color:#a48c74;margin:0;font-size:14px}
+.linkb{background:none;border:0;color:#f0bf52;font:800 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+#lb{justify-content:flex-start;background:rgba(16,8,5,.97);z-index:5}
+#lb>:first-child{margin-top:0}
+#lb .btns{margin-top:auto}
+.lbList li span{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ghost{background:#ffffff26}
 .patches{background:#24150e;border-radius:14px;padding:14px 16px}
 .patches .top{display:flex;justify-content:space-between;font-weight:800}
@@ -120,7 +135,7 @@ aside{display:grid;gap:16px}
 <div id="start" class="ovl">
 <h2>What did you fly?</h2>
 <div class="plats" id="plats"></div>
-<p class="sub">Tap to throw. Drink what it says. 100% wins.</p>
+<p class="sub">Tap to throw. Drink what it says. 100% wins. <button class="linkb" id="lbOpen" hidden>Leaderboard</button></p>
 </div>
 <div id="rules" class="ovl" hidden>
 <p id="what"></p>
@@ -135,6 +150,7 @@ aside{display:grid;gap:16px}
 <p id="roastP"></p>
 <button class="btn" id="roastOk">Yeah, whatever</button>
 </div>
+<div id="lb" class="ovl" hidden><h2>Leaderboard</h2><p id="lbMsg2"></p><ol class="lbList" id="lbAll"></ol><div class="btns"><button class="btn" id="lbBack">Back</button></div></div>
 <div id="end" class="ovl" hidden>
 <h2 id="endH"></h2>
 <p id="call"></p>
@@ -142,6 +158,7 @@ aside{display:grid;gap:16px}
 <p id="endP"></p>
 <p id="rec"></p>
 <p id="np"></p>
+<div id="lbBox" hidden><div class="lbRow"><input id="lbName" maxlength="16" placeholder="Your callsign" autocomplete="nickname" enterkeyhint="send"><button class="btn" id="lbPost">Post score</button></div><p id="lbMsg"></p><ol class="lbList" id="lbTop"></ol></div>
 <div class="btns"><button class="btn" id="again">Run it back</button><button class="btn ghost" id="share">Send to the group</button><button class="btn ghost" id="plat2">Change platform</button></div>
 </div>
 </section>
@@ -599,8 +616,22 @@ function finish(){
  $('rec').textContent=rec;$('np').textContent=S.newP.length?'Patches: '+S.newP.join(', '):'';
  shareText=`HAMMERED PONG ✈️🍺\n${win?`Hammered in ${S.n} passes`:`Only ${p}% hammered`}. Callsign: ${cs}. ${S.plat?S.plat.name:''}\nGreenie board: ${S.gk.map(k=>EMO[k]).join('')}\nOut-drink me: ${location.href.split('#')[0]}`;
  $('share').textContent='Send to the group';
+ LAST={pct:p,passes:S.n,sinks:S.sunk,drinks:S.units,plat:S.plat?S.plat.id:'t45',posted:false};
+ if(LB_URL){$('lbBox').hidden=false;$('lbPost').disabled=false;$('lbPost').textContent='Post score';$('lbMsg').textContent='';$('lbName').value=lbName();lbLoad('lbTop',5)}
  $('end').hidden=false;$('again').focus({preventScroll:true});
 }
+/* leaderboard (Cloudflare Worker + KV) */
+const LB_URL='';let LAST=null,ME=null;
+const PSHORT={t45:'T-45',av8:'AV-8B',f18:'F/A-18',g18:'EA-18G',e2:'E-2',c2:'C-2',air:'Boeing'};
+const lbName=()=>{try{return localStorage.getItem('hp-name')||''}catch(e){return ''}};
+function lbRender(id,list,n){const ol=$(id);ol.textContent='';list.slice(0,n).forEach(e=>{const li=document.createElement('li');if(ME&&e.t==ME.t&&e.name==ME.name)li.className='me';const a=document.createElement('span');a.textContent=e.name+' ';const sm=document.createElement('small');sm.textContent=PSHORT[e.plat]||'';a.append(sm);const b=document.createElement('b');b.textContent=e.pct>=100?`${e.passes} passes`:`${e.pct}%`;li.append(a,b);ol.append(li)});if(!list.length){const li=document.createElement('li');li.textContent='Nobody yet. Go.';ol.append(li)}}
+async function lbLoad(id,n,msg){try{const r=await fetch(LB_URL,{cache:'no-store'});const d=await r.json();lbRender(id,d,n)}catch(e){if(msg)$(msg).textContent='Leaderboard offline.'}}
+async function lbPost(){if(!LAST||LAST.posted)return;const name=$('lbName').value.trim();if(!name){$('lbName').focus();$('lbMsg').textContent='Callsign first.';return}
+ try{localStorage.setItem('hp-name',name)}catch(e){}$('lbPost').disabled=true;$('lbMsg').textContent='Posting...';
+ try{const r=await fetch(LB_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,...LAST})});const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'fail');LAST.posted=true;ME=d.board[d.rank-1]||null;$('lbPost').textContent='Posted';$('lbMsg').textContent=d.rank?`You're #${d.rank}.`:'Posted. Not top 100.';lbRender('lbTop',d.board,Math.max(5,Math.min(10,d.rank||5)));if(d.rank==1){snd('level');pop('#1 ON THE BOARD','#f0bf52',1.3)}}
+ catch(e){$('lbPost').disabled=false;$('lbMsg').textContent=e.message=='slow down'?'Too fast. Try again in a sec.':'Could not post. Try again.'}}
+let lbFrom=null;function lbShow(){lbFrom=['start','end'].find(i=>!$(i).hidden)||null;if(lbFrom)$(lbFrom).hidden=true;$('lb').hidden=false;$('lbMsg2').textContent='';lbLoad('lbAll',50,'lbMsg2')}
 async function share(){try{if(navigator.share){await navigator.share({text:shareText});return}}catch(e){if(e&&e.name=='AbortError')return}
  try{await navigator.clipboard.writeText(shareText);$('share').textContent='Copied. Paste it in the chat.'}catch(e){$('share').textContent='Could not copy'}}
 const rank=p=>RANKS.filter(r=>p>=r[0]).pop()[1];
@@ -619,6 +650,9 @@ $('plat2').addEventListener('click',showStart);
 $('next').addEventListener('click',next);
 $('again').addEventListener('click',reset);
 $('share').addEventListener('click',share);
+$('lbPost').addEventListener('click',lbPost);$('lbName').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();lbPost()}});
+$('lbOpen').addEventListener('click',lbShow);$('lbBack').addEventListener('click',()=>{$('lb').hidden=true;if(lbFrom)$(lbFrom).hidden=false});
+if(LB_URL)$('lbOpen').hidden=false;
 $('roastOk').addEventListener('click',()=>{$('roast').hidden=true;if(S.bus){showStart();return}S.phase='aim';$('hint').hidden=false});
 $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';try{localStorage.setItem('hp-mute',muted?'1':'')}catch(e){}});
 try{muted=!!localStorage.getItem('hp-mute');$('mute').textContent=muted?'Sound off':'Sound on'}catch(e){}
