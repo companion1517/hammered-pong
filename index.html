@@ -377,7 +377,7 @@ function lens(t){
  if(S.cutAt&&T-S.cutAt<1.1&&flash)for(const fx of[.356,.4087,.5933,.646]){const[gx,gy]=pt(fx,.1918);glow(gx,gy,lr,lr,'#2dffb0',Math.max(6,w*.03))}
 }
 function drawStick(t,dt){
- const pl=S.plat;if(!pl)return;const n={t45:'grip-t45',av8:'grip-av8',f18:'grip-f18',e2:'wheel-e2',c2:'wheel-e2',air:'yoke-boeing',bus:'sidestick'}[pl.id]||'grip-f18',im=STK[n],yk=n=='wheel-e2'||n=='yoke-boeing';if(!im.complete||!im.naturalWidth)return;
+ const pl=S.plat;if(!pl)return;const n={t45:'grip-t45',av8:'grip-av8',f18:'grip-f18',g18:'grip-f18',e2:'wheel-e2',c2:'wheel-e2',air:'yoke-boeing',bus:'sidestick'}[pl.id]||'grip-f18',im=STK[n],yk=n=='wheel-e2'||n=='yoke-boeing';if(!im.complete||!im.naturalWidth)return;
  const fc=S.phase=='flight'&&S.ctl,sw=S.phase=='aim'?sway(t):{x:0,z:0},tx=fc?S.ctl.x:S.phase=='aim'?Math.max(-1,Math.min(1,(S.aim.x+sw.x)/1.1)):0,tz=fc?S.ctl.z:S.phase=='aim'?Math.max(-1,Math.min(1,(S.aim.z+sw.z-5.3)/1.4)):0;
  const k=Math.min(1,dt*10);SK.x+=(tx-SK.x)*k;SK.z+=(tz-SK.z)*k;S.kick=Math.max(0,(S.kick||0)-dt*2.2);
  let h=H*(yk?.22:n=='sidestick'?.26:.33),w=h*im.naturalWidth/im.naturalHeight;if(w>W*.62){w=W*.62;h=w*im.naturalHeight/im.naturalWidth}
@@ -424,6 +424,7 @@ const CULT={
  av8:{h:['Ooh-rah.','Hovered right over it.','Leaked a little. Still counts.','Jump jet magic.'],m:['Eat a crayon.','The jet leaked on the deck.','Hover-taxied into the wall.','Semper Fi, Devil Dog.']},
  f18:{t:'RHINO DRIVER',i:['Ego set to full afterburner.','You will mention it was a Super Hornet. Twice.','Patch wearer energy. Allegedly.'],h:['Patch wearer energy.','The Rhino does it again.','Fighter pilot. You will tell everyone.','Fight\'s on.'],m:['Blame the jet.','Not a patch wearer.','Bingo. Go home.','Knock it off.']},
  e2:{t:'HUMMER CREW',i:['Four hours of orbits for this moment.','Five-person crew. One rotodome. Zero glory.','The fighters still think you are a tanker.'],h:['The NFOs will take credit.','Hummer magic.','Splash one.','Picture is clear.'],m:['Lost the picture.','Still orbiting.','Back to station.','Fighters laughing.']},
+ g18:{t:'GROWLER',i:['Two seats. One opinion. The EWO\'s.','A Super Hornet that brought a radio instead of a gun.','Electronic attack: professionally yelling at radars.'],h:['Spectrum dominance.','Jammed \'em.','The EWO will take credit.','Zapped.'],m:['Self-jammed.','Wrong frequency.','Your EWO is writing.','Should have brought a HARM.']},
  c2:{t:'COD DRIVER',i:['You fly the mail. Respect.','Enjoy it before the Osprey takes your job.','The ship\'s favorite bus driver.'],h:['Mail delivered.','The bus is on time.','Passengers clap.','Logistics win.'],m:['Mail lost at sea.','Replaced by an Osprey.','Return to sender.','Delayed. Again.']},
  air:{t:'AIRLINE PILOT',i:['Seniority number: very large.','You have not hand flown since 2014.','Nice pilot bag.'],h:['Smooth. Nobody spilled.','The autopilot did that.','Captain upgrade in only 14 years.','Per diem well spent.'],m:['Go-around. Fuel report.','Junior manned.','Write it up in the logbook.','Hard landing report.']}};
 const MILEV=[{id:'rec',name:'YOU GOT AN AIRLINE REC',anyBonus:3},{id:'rec2',name:'YOU GOT AN AIRLINE REC',anyBonus:3}],AIREV=[{id:'res',name:'ON RESERVE',x2:1},{id:'ta',name:'CONTRACT RATIFIED',anyBonus:3},{id:'jm',name:'JUNIOR MANNED',missBonus:3}];
@@ -524,6 +525,7 @@ const PLATS=[
  {id:'t45',name:'T-45 Goshawk',who:'T-45 IP',perk:'Steadier aim',sway:.7},
  {id:'av8',name:'AV-8B Harrier',who:'Harrier guy',perk:'Bounces x2',mod:(f,u)=>f.bounced?u*2:u},
  {id:'f18',name:'F/A-18 Hornet',who:'Hornet guy',perk:'Sinks +2',mod:(f,u)=>f.sank?u+2:u},
+ {id:'g18',name:'EA-18G Growler',who:'Hornet guy',perk:'Jams the hecklers',jam:1,mod:(f,u)=>u},
  {id:'e2',name:'E-2 Hawkeye',who:'Hawkeye NFO',perk:'+1 every drink',mod:(f,u)=>u+1},
  {id:'c2',name:'C-2 Greyhound',who:'COD pilot',perk:'Hit stuff x2',mod:(f,u)=>f.obj&&f.obj!='floor'&&f.obj!='lone'?u*2:u},
  {id:'air',name:'Airline: Boeing',who:'Airline captain',perk:'Misses +1',mod:(f,u)=>f.sank?u:u+1},
@@ -531,7 +533,7 @@ const PLATS=[
 let platId='';try{platId=localStorage.getItem('hp-plat')||''}catch(e){}
 S.plat=PLATS.find(x=>x.id==platId)||null;
 function showStart(){S.phase='start';$('hint').hidden=true;$('end').hidden=true;$('rules').hidden=true;
- const IMG={t45:'grip-t45',av8:'grip-av8',f18:'grip-f18',e2:'wheel-e2',c2:'wheel-e2',air:'yoke-boeing',bus:'sidestick'};$('plats').innerHTML=PLATS.map(x=>`<button class="plat${S.plat&&S.plat.id==x.id?' sel':''}" data-id="${x.id}"><div><b>${x.name}</b><br><span>${x.perk}</span></div><img src="assets/${IMG[x.id]}.png" alt=""></button>`).join('');$('start').hidden=false;($('plats').querySelector('.sel')||$('plats').firstChild).focus({preventScroll:true})}
+ const IMG={t45:'grip-t45',av8:'grip-av8',f18:'grip-f18',g18:'grip-f18',e2:'wheel-e2',c2:'wheel-e2',air:'yoke-boeing',bus:'sidestick'};$('plats').innerHTML=PLATS.map(x=>`<button class="plat${S.plat&&S.plat.id==x.id?' sel':''}" data-id="${x.id}"><div><b>${x.name}</b><br><span>${x.perk}</span></div><img src="assets/${IMG[x.id]}.png" alt=""></button>`).join('');$('start').hidden=false;($('plats').querySelector('.sel')||$('plats').firstChild).focus({preventScroll:true})}
 const ROAST=['The jet that leaks more than you will tonight.','Couldn\'t commit to forward flight. Can\'t commit to anything.','Hovering is just indecision with a fuel bill.','The only jet that needs a nap after takeoff.','Bold pick for someone who lands like a helicopter.'];
 function pickPlat(id){
  if(id=='bus'){$('start').hidden=true;S.phase='roast';S.bus=1;$('roastH').textContent='NOT A REAL PLANE.';$('roastP').textContent='Try again.';$('roastOk').textContent='Fine';$('roast').hidden=false;snd('boo');$('roastOk').focus({preventScroll:true});return}
