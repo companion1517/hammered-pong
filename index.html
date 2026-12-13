@@ -167,7 +167,7 @@ aside{display:grid;gap:16px}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CAM=3.56,TX=1.7,TZ0=.35,TZ1=6.4,THROWS=10,IW=1024,IH=1536,VX=503,VY=-194,FI=1158;
-const LENS=new Image();LENS.src='assets/iflols.png';const BG=new Image(),CUP=new Image();let bgOK=false,cupOK=false;BG.onload=()=>bgOK=true;CUP.onload=()=>cupOK=true;BG.src='assets/table.jpg';CUP.src='assets/cup-cut.png';
+const LENS=new Image();LENS.src='assets/iflols.png';const GCUT=new Image();GCUT.src='assets/gold-cut.png';const BG=new Image(),CUP=new Image();let bgOK=false,cupOK=false;BG.onload=()=>bgOK=true;CUP.onload=()=>cupOK=true;BG.src='assets/table.jpg';CUP.src='assets/cup-cut.png';
 let K=1,OX=0,OY=0;const STK={};['grip-t45','grip-av8','grip-f18','wheel-e2','yoke-boeing','sidestick'].forEach(n=>{const i=new Image();i.src='assets/'+n+'.png';STK[n]=i});const SK={x:0,z:0};const SQ=z=>Math.min(.6,.42*CAM/z);
 let W=0,H=0,F=1,CX=0,CY=0,DPR=1;
 function fit(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);K=Math.max(W/IW,H/IH);OX=(W-IW*K)/2;OY=(H-IH*K)*.5;CX=OX+K*VX;CY=OY+K*VY;F=K*FI}
@@ -365,7 +365,7 @@ function reticle(t){const fz=S.phase!='aim'&&S.frz,w=fz?{x:0,z:0}:sway(t),x=fz?S
 function lens(t){
  if(!LENS.complete||!LENS.naturalWidth)return;
  const LZ=4.85,WL=1.05,[bx,by]=P(-1.1,0,LZ),w=WL*F/LZ,h=w*LENS.naturalHeight/LENS.naturalWidth,x=bx-w/2,y=by-h,pt=(fx,fy)=>[x+fx*w,y+fy*h];
- ctx.save();ctx.globalAlpha=.16;ctx.translate(0,by*2-h*.035);ctx.scale(1,-1);ctx.drawImage(LENS,x,y+h*.035,w,h);ctx.restore();
+ ctx.save();ctx.globalAlpha=.16;ctx.translate(0,by-h*.035);ctx.scale(1,-.35);ctx.drawImage(LENS,x,-h,w,h);ctx.restore();
  ctx.save();const sh=ctx.createRadialGradient(bx,by-h*.01,0,bx,by-h*.01,w*.52);sh.addColorStop(0,'rgba(10,4,0,.55)');sh.addColorStop(.7,'rgba(10,4,0,.25)');sh.addColorStop(1,'rgba(10,4,0,0)');ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(bx,by-h*.01,w*.52,Math.max(3,h*.07),0,0,7);ctx.fill();ctx.restore();
  ctx.drawImage(LENS,x,y,w,h);
  const dr=S.drunk/100,sw=sway(t),wob=RM?0:dr*.22*Math.sin(t*2.3)+dr*.1*Math.sin(t*5.1+1);let off=S.frz&&S.phase=='flight'?(S.frz.z-5.56)*.35:S.phase=='aim'?(S.aim.z+sw.z-5.56)*.35+wob:wob*.5;off=Math.max(-.33,Math.min(.33,off));
@@ -375,6 +375,7 @@ function lens(t){
  if(dr>.5){ctx.globalAlpha=(dr-.5)*1.2;glow(mx,my+chh*1.4,cw*.5,chh*.55,mc,8);ctx.globalAlpha=1}
  if(vlow&&flash)for(const fx of[.359,.4057,.5984,.645])for(const fy2 of[.3229,.4423,.5616]){const[gx,gy]=pt(fx,fy2);glow(gx,gy,lr,lr,'#ff2a1a',Math.max(6,w*.03))}
  if(S.cutAt&&T-S.cutAt<1.1&&flash)for(const fx of[.356,.4087,.5933,.646]){const[gx,gy]=pt(fx,.1918);glow(gx,gy,lr,lr,'#2dffb0',Math.max(6,w*.03))}
+ if(GCUT.complete&&GCUT.naturalWidth)ctx.drawImage(GCUT,OX+58*K,OY+636*K,140*K,190*K);
 }
 function drawStick(t,dt){
  const pl=S.plat;if(!pl)return;const n={t45:'grip-t45',av8:'grip-av8',f18:'grip-f18',g18:'grip-f18',e2:'wheel-e2',c2:'wheel-e2',air:'yoke-boeing',bus:'sidestick'}[pl.id]||'grip-f18',im=STK[n],yk=n=='wheel-e2'||n=='yoke-boeing';if(!im.complete||!im.naturalWidth)return;
