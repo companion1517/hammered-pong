@@ -152,7 +152,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.ge
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CAM=3.56,TX=1.7,TZ0=.35,TZ1=6.4,THROWS=10,IW=1024,IH=1536,VX=503,VY=-194,FI=1158;
 const BG=new Image(),CUP=new Image();let bgOK=false,cupOK=false;BG.onload=()=>bgOK=true;CUP.onload=()=>cupOK=true;BG.src='assets/table.jpg';CUP.src='assets/cup-cut.png';
-let K=1,OX=0,OY=0;const STK={};['stick','yoke','sidestick'].forEach(n=>{const i=new Image();i.src='assets/'+n+'.png';STK[n]=i});const SK={x:0,z:0};const SQ=z=>Math.min(.6,.42*CAM/z);
+let K=1,OX=0,OY=0;const STK={};['grip-t45','grip-av8','grip-f18','wheel-e2','yoke-boeing','sidestick'].forEach(n=>{const i=new Image();i.src='assets/'+n+'.png';STK[n]=i});const SK={x:0,z:0};const SQ=z=>Math.min(.6,.42*CAM/z);
 let W=0,H=0,F=1,CX=0,CY=0,DPR=1;
 function fit(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);K=Math.max(W/IW,H/IH);OX=(W-IW*K)/2;OY=(H-IH*K)*.5;CX=OX+K*VX;CY=OY+K*VY;F=K*FI}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -354,13 +354,13 @@ function lens(t){
  ctx.textAlign='center';if(fly){const ob=Math.round(S.fl.on/Math.max(1,S.fl.tot)*100);ctx.font='400 14px "Bowlby One",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#140a05';ctx.strokeText('ON BALL',cx,y+h+18);ctx.fillStyle=S.fl.err.d<.13?'#3fb950':'#ffb52e';ctx.fillText('ON BALL',cx,y+h+18);ctx.font='400 22px "Bowlby One",sans-serif';ctx.strokeText(ob+'%',cx,y+h+42);ctx.fillText(ob+'%',cx,y+h+42)}else{ctx.font='800 10px Nunito,sans-serif';ctx.fillStyle='#fbeee0';ctx.fillText('BALL',cx,y+h+12)}
 }
 function drawStick(t,dt){
- const pl=S.plat;if(!pl)return;const n=pl.id=='e2'||pl.id=='c2'?'yoke':pl.id=='air'?'sidestick':'stick',im=STK[n];if(!im.complete||!im.naturalWidth)return;
+ const pl=S.plat;if(!pl)return;const n={t45:'grip-t45',av8:'grip-av8',f18:'grip-f18',e2:'wheel-e2',c2:'wheel-e2',air:'yoke-boeing',bus:'sidestick'}[pl.id]||'grip-f18',im=STK[n],yk=n=='wheel-e2'||n=='yoke-boeing';if(!im.complete||!im.naturalWidth)return;
  const fc=S.phase=='flight'&&S.ctl,sw=S.phase=='aim'?sway(t):{x:0,z:0},tx=fc?S.ctl.x:S.phase=='aim'?Math.max(-1,Math.min(1,(S.aim.x+sw.x)/1.1)):0,tz=fc?S.ctl.z:S.phase=='aim'?Math.max(-1,Math.min(1,(S.aim.z+sw.z-5.3)/1.4)):0;
  const k=Math.min(1,dt*10);SK.x+=(tx-SK.x)*k;SK.z+=(tz-SK.z)*k;S.kick=Math.max(0,(S.kick||0)-dt*2.2);
- let h=H*(n=='yoke'?.22:n=='sidestick'?.26:.33),w=h*im.naturalWidth/im.naturalHeight;if(w>W*.62){w=W*.62;h=w*im.naturalHeight/im.naturalWidth}
+ let h=H*(yk?.22:n=='sidestick'?.26:.33),w=h*im.naturalWidth/im.naturalHeight;if(w>W*.62){w=W*.62;h=w*im.naturalHeight/im.naturalWidth}
  const g=ctx.createLinearGradient(0,H-h*1.1,0,H);g.addColorStop(0,'rgba(10,5,2,0)');g.addColorStop(1,'rgba(10,5,2,.55)');ctx.fillStyle=g;ctx.fillRect(-20,H-h*1.1,W+40,h*1.1+20);
  const fw=SK.z*.06+S.kick*.14,sc=1-fw;
- ctx.save();ctx.translate(W*.5,H+h*.1-fw*h*.8);ctx.rotate(SK.x*(n=='yoke'?.3:.22));ctx.scale(sc,sc);
+ ctx.save();ctx.translate(W*.5,H+h*.1-fw*h*.8);ctx.rotate(SK.x*(yk?.3:.22));ctx.scale(sc,sc);
  ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=24;ctx.shadowOffsetY=-6;ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
 }
 /* sound */
@@ -493,7 +493,8 @@ const PLATS=[
  {id:'f18',name:'F/A-18 Hornet',who:'Hornet guy',perk:'Sinks +2',mod:(f,u)=>f.sank?u+2:u},
  {id:'e2',name:'E-2 Hawkeye',who:'Hawkeye NFO',perk:'+1 every drink',mod:(f,u)=>u+1},
  {id:'c2',name:'C-2 Greyhound',who:'COD pilot',perk:'Hit stuff x2',mod:(f,u)=>f.obj&&f.obj!='floor'&&f.obj!='lone'?u*2:u},
- {id:'air',name:'Airline now',who:'Airline captain',perk:'Misses +1',mod:(f,u)=>f.sank?u:u+1}];
+ {id:'air',name:'Airline: Boeing',who:'Airline captain',perk:'Misses +1',mod:(f,u)=>f.sank?u:u+1},
+ {id:'bus',name:'Airline: Airbus',who:'Airline captain',perk:'Sinks +1',mod:(f,u)=>f.sank?u+1:u}];
 let platId='';try{platId=localStorage.getItem('hp-plat')||''}catch(e){}
 S.plat=PLATS.find(x=>x.id==platId)||null;
 function showStart(){S.phase='start';$('hint').hidden=true;$('end').hidden=true;$('rules').hidden=true;
