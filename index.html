@@ -131,7 +131,7 @@ aside{display:grid;gap:16px}
 <button class="btn" id="next">Next</button>
 </div>
 <div id="roast" class="ovl" hidden>
-<h2>HARRIER?!</h2>
+<h2 id="roastH">HARRIER?!</h2>
 <p id="roastP"></p>
 <button class="btn" id="roastOk">Yeah, whatever</button>
 </div>
@@ -512,13 +512,15 @@ const PLATS=[
  {id:'e2',name:'E-2 Hawkeye',who:'Hawkeye NFO',perk:'+1 every drink',mod:(f,u)=>u+1},
  {id:'c2',name:'C-2 Greyhound',who:'COD pilot',perk:'Hit stuff x2',mod:(f,u)=>f.obj&&f.obj!='floor'&&f.obj!='lone'?u*2:u},
  {id:'air',name:'Airline: Boeing',who:'Airline captain',perk:'Misses +1',mod:(f,u)=>f.sank?u:u+1},
- {id:'bus',name:'Airline: Airbus',who:'Airline captain',perk:'Sinks +1',mod:(f,u)=>f.sank?u+1:u}];
+ {id:'bus',name:'Airline: Airbus',who:'Airline captain',perk:'Fly-by-wire',mod:(f,u)=>f.sank?u+1:u}];
 let platId='';try{platId=localStorage.getItem('hp-plat')||''}catch(e){}
 S.plat=PLATS.find(x=>x.id==platId)||null;
 function showStart(){S.phase='start';$('hint').hidden=true;$('end').hidden=true;$('rules').hidden=true;
  const IMG={t45:'grip-t45',av8:'grip-av8',f18:'grip-f18',e2:'wheel-e2',c2:'wheel-e2',air:'yoke-boeing',bus:'sidestick'};$('plats').innerHTML=PLATS.map(x=>`<button class="plat${S.plat&&S.plat.id==x.id?' sel':''}" data-id="${x.id}"><div><b>${x.name}</b><br><span>${x.perk}</span></div><img src="assets/${IMG[x.id]}.png" alt=""></button>`).join('');$('start').hidden=false;($('plats').querySelector('.sel')||$('plats').firstChild).focus({preventScroll:true})}
 const ROAST=['The jet that leaks more than you will tonight.','Couldn\'t commit to forward flight. Can\'t commit to anything.','Hovering is just indecision with a fuel bill.','The only jet that needs a nap after takeoff.','Bold pick for someone who lands like a helicopter.'];
-function pickPlat(id){S.plat=PLATS.find(x=>x.id==id);try{localStorage.setItem('hp-plat',id)}catch(e){}$('start').hidden=true;reset();ac();if(id=='av8'){S.phase='roast';$('roastP').textContent=ROAST[Math.floor(Math.random()*ROAST.length)];$('roast').hidden=false;$('hint').hidden=true;snd('boo');$('roastOk').focus({preventScroll:true})}pop(S.plat.name.toUpperCase(),'#7fd3ff',1)}
+function pickPlat(id){
+ if(id=='bus'){$('start').hidden=true;S.phase='roast';S.bus=1;$('roastH').textContent='NOT A REAL PLANE.';$('roastP').textContent='Try again.';$('roastOk').textContent='Fine';$('roast').hidden=false;snd('boo');$('roastOk').focus({preventScroll:true});return}
+ S.bus=0;$('roastH').textContent='HARRIER?!';$('roastOk').textContent='Yeah, whatever';S.plat=PLATS.find(x=>x.id==id);try{localStorage.setItem('hp-plat',id)}catch(e){}$('start').hidden=true;reset();ac();if(id=='av8'){S.phase='roast';$('roastP').textContent=ROAST[Math.floor(Math.random()*ROAST.length)];$('roast').hidden=false;$('hint').hidden=true;snd('boo');$('roastOk').focus({preventScroll:true})}pop(S.plat.name.toUpperCase(),'#7fd3ff',1)}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function slur(s){const d=S.drunk/100;if(d<.3)return s;return s.split('').map(c=>/s/i.test(c)&&Math.random()<d?c+'h':/[a-z]/i.test(c)&&Math.random()<(d-.45)*.12?c+c:c).join('')}
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -585,7 +587,7 @@ $('plat2').addEventListener('click',showStart);
 $('next').addEventListener('click',next);
 $('again').addEventListener('click',reset);
 $('share').addEventListener('click',share);
-$('roastOk').addEventListener('click',()=>{$('roast').hidden=true;S.phase='aim';$('hint').hidden=false});
+$('roastOk').addEventListener('click',()=>{$('roast').hidden=true;if(S.bus){showStart();return}S.phase='aim';$('hint').hidden=false});
 $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';try{localStorage.setItem('hp-mute',muted?'1':'')}catch(e){}});
 try{muted=!!localStorage.getItem('hp-mute');$('mute').textContent=muted?'Sound off':'Sound on'}catch(e){}
 $('pg').addEventListener('click',e=>{const i=e.target.closest('i');if(i)$('pname').textContent=(i.classList.contains('on')?'Unlocked: ':'Locked: ')+i.dataset.n});
